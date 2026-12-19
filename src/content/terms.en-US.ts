@@ -57,14 +57,14 @@ const doc: LegalDoc = {
         { type: 'h3', text: '3.1 Licensing and activation' },
         {
           type: 'p',
-          text: 'The software offers three licence tiers: Free, Standard and Pro. Paid tiers are authorised through activation codes, which are bound to a device, and each code can be bound to a limited number of devices. After payment, an activation code is generated automatically and the current device is activated.',
+          text: 'The software offers two licence tiers: Free and Pro. Paid tiers are authorised through activation codes, which are bound to a device, and each code can be bound to a limited number of devices. Checkout is hosted by Alipay; after payment the page shows an order number, which you enter in the app to obtain your activation code and activate instantly — no manual processing.',
         },
         { type: 'h3', text: '3.2 Acceptable use of activation codes' },
         { type: 'p', text: 'You must:' },
         {
           type: 'ul',
           items: [
-            'Keep your activation code safe (it is shown once on the payment success screen — save it)',
+            'Keep your activation code and purchase order number safe and do not share them',
             'Not transfer, give away or otherwise provide your activation code to third parties',
             'Not use an activation code obtained unlawfully',
           ],
@@ -94,7 +94,7 @@ const doc: LegalDoc = {
         { type: 'h3', text: '4.2 Pricing' },
         {
           type: 'p',
-          text: 'The software offers three licence tiers — Free, Standard and Pro — and the features and price of each tier are as shown on the pricing page at the time of purchase. Prices during the launch promotion are promotional prices; once the promotion ends the standard price applies, and the restored price does not constitute a commitment to the original price.',
+          text: 'The software offers two licence tiers — Free and Pro — and the features and price of each tier are as shown on the pricing page at the time of purchase. Prices during the launch promotion are promotional prices; once the promotion ends the standard price applies, and the restored price does not constitute a commitment to the original price.',
         },
         { type: 'h3', text: '4.3 Refund policy' },
         { type: 'p', text: 'A refund may be requested if either of the following applies:' },

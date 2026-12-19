@@ -60,25 +60,8 @@
             </ul>
           </div>
           <div class="feature-visual">
-            <div class="visual-card">
-              <div class="visual-search-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8"/>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <span>海边的日落</span>
-                <button>搜索</button>
-              </div>
-              <div class="visual-results">
-                <div class="visual-result-card" v-for="i in 6" :key="i">
-                  <div class="visual-result-thumb">
-                    <img :src="getImage(i)" alt="搜索结果示例" />
-                    <span>{{ 97 - i * 3 }}%</span>
-                  </div>
-                  <div class="visual-result-name">photo_00{{ i }}.jpg</div>
-                  <div class="visual-result-meta">2024.02.18</div>
-                </div>
-              </div>
+            <div class="visual-shot">
+              <img :src="`${base}images/app-smart-search.jpg`" alt="SeekPhoto 文字搜索真实界面：搜索豹子，展示图片内容筛选与结果" />
             </div>
           </div>
         </div>
@@ -98,24 +81,8 @@
             </ul>
           </div>
           <div class="feature-visual">
-            <div class="visual-card visual-sidebar">
-              <div class="visual-sidebar-header">
-                <span>{{ c.features.demoSimilar }}</span>
-                <span class="visual-count">{{ c.features.demoCount }}</span>
-              </div>
-              <div class="person-list">
-                <div class="person-item" v-for="i in 5" :key="i" :class="{ selected: i === 1 }">
-                  <div class="person-avatar" :style="{ background: getFaceGradient(i) }">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                    </svg>
-                  </div>
-                  <div class="person-info">
-                    <span class="person-name">photo_0{{ i }}</span>
-                    <span class="person-count">{{ 95 - i * 3 }}% 相似</span>
-                  </div>
-                </div>
-              </div>
+            <div class="visual-shot">
+              <img :src="`${base}images/app-similar-search.jpg`" alt="SeekPhoto 相似照片真实界面：查找相似照片模式下的海边照片搜索结果" />
             </div>
           </div>
         </div>
@@ -233,29 +200,6 @@ const techs = computed(() =>
 
 const base = import.meta.env.BASE_URL
 
-const getImage = (i: number) => {
-  const images = [
-    `${base}images/sunset.jpg`,
-    `${base}images/baby.jpg`,
-    `${base}images/red-dress.jpg`,
-    `${base}images/city-night.jpg`,
-    `${base}images/cat.jpg`,
-    `${base}images/flowers.jpg`,
-  ]
-  return images[i - 1]
-}
-
-const getFaceGradient = (i: number) => {
-  const gradients = [
-    'var(--brand-gradient)',
-    'linear-gradient(135deg, #5B53E8, #7C3AED)',
-    'linear-gradient(135deg, #6366F1, #8B5CF6)',
-    'linear-gradient(135deg, #8B5CF6, #A855F7)',
-    'linear-gradient(135deg, #7C3AED, #6366F1)',
-    'linear-gradient(135deg, #5B53E8, #8B5CF6)',
-  ]
-  return gradients[i - 1]
-}
 </script>
 
 <style scoped>
@@ -515,6 +459,20 @@ const getFaceGradient = (i: number) => {
   box-shadow: var(--shadow-lg);
 }
 
+.visual-shot {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+
+.visual-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .visual-search-box {
   display: flex;
   align-items: center;
@@ -602,77 +560,6 @@ const getFaceGradient = (i: number) => {
   font-size: 10px;
   color: var(--text-muted);
 }
-
-.visual-sidebar {
-  padding: 0;
-  overflow: hidden;
-}
-
-.visual-sidebar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.visual-count {
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 400;
-}
-
-.person-list {
-  padding: 8px;
-}
-
-.person-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.person-item:hover {
-  background: var(--bg);
-}
-
-.person-item.selected {
-  background: var(--primary-light);
-}
-
-.person-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-}
-
-.person-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.person-name {
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-.person-count {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
 
 /* 特性优势 */
 .tech-section {

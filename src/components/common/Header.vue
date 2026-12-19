@@ -114,7 +114,6 @@ const navItems = computed(() => [
   { base: '/features', label: c.value.nav.features },
   { base: '/guide', label: c.value.nav.guide },
   { base: '/download', label: c.value.nav.download },
-  { base: '/pricing', label: c.value.nav.pricing },
 ])
 const mobileExtra = computed(() => [
   { base: '/about', label: c.value.nav.about },

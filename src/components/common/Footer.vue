@@ -17,7 +17,6 @@
             <router-link :to="loc('/features')">{{ c.nav.features }}</router-link>
             <router-link :to="loc('/guide')">{{ c.nav.guide }}</router-link>
             <router-link :to="loc('/download')">{{ c.nav.download }}</router-link>
-            <router-link :to="loc('/pricing')">{{ c.nav.pricing }}</router-link>
             <router-link :to="loc('/changelog')">{{ c.nav.changelog }}</router-link>
             <router-link :to="loc('/support')">{{ c.nav.support }}</router-link>
           </div>

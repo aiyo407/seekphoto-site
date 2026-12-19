@@ -37,6 +37,60 @@
             </div>
           </div>
         </div>
+
+        <div class="hero-shot">
+          <div class="hero-shot-window">
+            <div class="hero-shot-bar">
+              <span class="hero-shot-dots"><i></i><i></i><i></i></span>
+              <span class="hero-shot-title">SeekPhoto · {{ c.home.heroShotTitle }}</span>
+            </div>
+            <img :src="img('app-search-results')" :alt="c.home.heroShotAlt" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 信任栏：基于可核验的事实，不编造数字 -->
+    <section class="trust">
+      <div class="container">
+        <div class="trust-bar">
+          <router-link :to="loc('/changelog')" class="trust-item">
+            <span class="trust-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </span>
+            <span class="trust-text">
+              <strong>{{ c.home.trustUpdatesValue }}</strong>
+              <small>{{ c.home.trustUpdatesLabel }}</small>
+            </span>
+          </router-link>
+          <router-link :to="loc('/privacy')" class="trust-item">
+            <span class="trust-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <span class="trust-text">
+              <strong>{{ c.home.trustPrivacyValue }}</strong>
+              <small>{{ c.home.trustPrivacyLabel }}</small>
+            </span>
+          </router-link>
+          <router-link :to="loc('/guide')" class="trust-item">
+            <span class="trust-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </span>
+            <span class="trust-text">
+              <strong>{{ c.home.trustGuideValue }}</strong>
+              <small>{{ c.home.trustGuideLabel }}</small>
+            </span>
+          </router-link>
+        </div>
       </div>
     </section>
 
@@ -59,7 +113,7 @@
       </div>
     </section>
 
-    <!-- 搜索演示 -->
+    <!-- 功能预览：真实应用界面 + 要点 -->
     <section class="demo">
       <div class="container">
         <div class="section-header">
@@ -68,29 +122,21 @@
           <p class="section-desc">{{ c.home.demoDesc }}</p>
         </div>
 
-        <div class="demo-app">
-          <div class="demo-search-box">
-            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            <span class="demo-text">{{ currentKeyword }}</span>
-            <span class="demo-cursor"></span>
-            <button class="demo-search-btn">搜索</button>
+        <div class="showcase">
+          <div class="showcase-window">
+            <div class="showcase-bar">
+              <span class="showcase-dots"><i></i><i></i><i></i></span>
+              <span class="showcase-title">{{ c.home.showcaseTitle }}</span>
+            </div>
+            <img :src="img('app-smart-search')" :alt="c.home.showcaseAlt" loading="lazy" />
           </div>
-          <div class="demo-tags">
-            <span class="demo-tags-label">{{ c.home.tryLabel }}</span>
-            <span class="demo-tag" v-for="kw in keywords" :key="kw">{{ kw }}</span>
-          </div>
-          <div class="demo-results">
-            <div class="demo-result-card" v-for="i in 8" :key="i" :style="{ animationDelay: `${i * 0.06}s` }">
-              <div class="demo-card-image">
-                <img :src="thumbImages[i-1]" alt="示例照片" />
-                <span class="demo-card-score">{{ 96 - i * 3 }}%</span>
-              </div>
-              <div class="demo-card-info">
-                <div class="demo-card-name">photo_{{ String(i).padStart(3, '0') }}.jpg</div>
-                <div class="demo-card-meta">2024.02.18 · 4.2 MB</div>
+
+          <div class="showcase-points">
+            <div class="showcase-point" v-for="scene in scenes" :key="scene.key">
+              <span class="showcase-point-mark"></span>
+              <div>
+                <h3>{{ scene.label }}</h3>
+                <p>{{ scene.caption }}</p>
               </div>
             </div>
           </div>
@@ -229,7 +275,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { localeFromPath, localizedPath } from '../locales'
 import { useSiteContent } from '../composables/useSiteContent'
@@ -266,50 +312,15 @@ const scenarios = computed(() =>
 )
 const compareData = computed(() => c.value.home.compareData as unknown as any[])
 const faqs = computed(() => c.value.home.faqs as unknown as any[])
-const keywords = computed(() => c.value.home.keywords as unknown as string[])
-
-const currentKeyword = ref('')
-let keywordIndex = 0
-let charIndex = 0
-let typeTimer: ReturnType<typeof setTimeout> | null = null
-let pauseTimer: ReturnType<typeof setTimeout> | null = null
 
 const base = import.meta.env.BASE_URL
+const img = (name: string) => `${base}images/${name}.jpg`
 
-const thumbImages = [
-  `${base}images/sunset.jpg`,
-  `${base}images/baby.jpg`,
-  `${base}images/red-dress.jpg`,
-  `${base}images/city-night.jpg`,
-  `${base}images/cat.jpg`,
-  `${base}images/flowers.jpg`,
-  `${base}images/mountain.jpg`,
-  `${base}images/coffee.jpg`,
-]
-
-const typeKeyword = () => {
-  const target = keywords.value[keywordIndex]
-  if (charIndex <= target.length) {
-    currentKeyword.value = target.slice(0, charIndex)
-    charIndex++
-    typeTimer = setTimeout(typeKeyword, 120)
-  } else {
-    pauseTimer = setTimeout(() => {
-      charIndex = 0
-      keywordIndex = (keywordIndex + 1) % keywords.value.length
-      typeKeyword()
-    }, 2000)
-  }
-}
-
-onMounted(() => {
-  typeKeyword()
-})
-
-onUnmounted(() => {
-  if (typeTimer) clearTimeout(typeTimer)
-  if (pauseTimer) clearTimeout(pauseTimer)
-})
+// 功能要点沿用多语言文案里的五幕 caption（去掉 query，画廊只展示 label + 说明）
+const scenes = computed(() =>
+  (c.value.home.demoScenes as unknown as Array<{ key: string; label: string; caption: string }>)
+    .map(({ key, label, caption }) => ({ key, label, caption }))
+)
 </script>
 
 <style scoped>
@@ -363,6 +374,55 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.hero-shot {
+  max-width: 1080px;
+  margin: 72px auto 0;
+}
+
+.hero-shot-window {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  box-shadow: 0 24px 70px rgba(30, 27, 75, 0.14), 0 4px 16px rgba(30, 27, 75, 0.06);
+}
+
+.hero-shot-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.hero-shot-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.hero-shot-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.hero-shot-dots i:first-child { background: #ff5f57; }
+.hero-shot-dots i:nth-child(2) { background: #febc2e; }
+.hero-shot-dots i:last-child { background: #28c840; }
+
+.hero-shot-title {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.hero-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .hero-stats {
@@ -457,146 +517,158 @@ onUnmounted(() => {
   border-bottom: 1px solid var(--border);
 }
 
-.demo-app {
-  max-width: 720px;
-  margin: 0 auto;
-  background: #ffffff;
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+  margin-top: 56px;
+}
+
+.showcase-window {
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 28px;
+  overflow: hidden;
   box-shadow: var(--shadow-lg);
 }
 
-.demo-search-box {
+.showcase-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  max-width: 560px;
-  margin: 0 auto;
-  padding: 4px 4px 4px 18px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.showcase-dots {
+  display: inline-flex;
+  gap: 7px;
+}
+
+.showcase-dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.showcase-dots i:first-child { background: #ff6b6b; }
+.showcase-dots i:nth-child(2) { background: #ffd166; }
+.showcase-dots i:nth-child(3) { background: #4ecb71; }
+
+.showcase-title {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.showcase-window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.showcase-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.showcase-point {
+  display: flex;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
   transition: all 0.2s ease;
 }
 
-.demo-search-box:focus-within {
-  border-color: var(--primary);
+.showcase-point:hover {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.showcase-point-mark {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--primary);
   box-shadow: 0 0 0 4px var(--primary-light);
 }
 
-.demo-search-box .search-icon {
-  color: var(--text-muted);
+.showcase-point h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.demo-text {
-  flex: 1;
-  font-size: 15px;
-  color: var(--text-primary);
-}
-
-.demo-cursor {
-  width: 2px;
-  height: 18px;
-  background: var(--primary);
-  animation: blink 1s infinite;
-}
-
-.demo-search-btn {
-  padding: 10px 20px;
-  background: var(--primary);
-  color: #ffffff;
-  border: none;
-  border-radius: 999px;
+.showcase-point p {
+  margin: 0;
   font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
+  line-height: 1.65;
+  color: var(--text-secondary);
 }
 
-.demo-tags {
+/* 信任栏 */
+.trust {
+  padding: 28px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.trust-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.trust-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin: 16px 0 24px;
-  flex-wrap: wrap;
+  gap: 14px;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-lg);
+  transition: background 0.2s ease;
 }
 
-.demo-tags-label {
-  font-size: 13px;
-  color: var(--text-muted);
+.trust-item:hover {
+  background: var(--bg-elevated);
 }
 
-.demo-tag {
-  font-size: 13px;
-  padding: 5px 12px;
-  background: var(--bg);
-  border-radius: 999px;
-  color: var(--text-secondary);
-  border: 1px solid var(--border);
+.trust-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
 }
 
-.demo-results {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+.trust-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.demo-result-card {
-  background: var(--bg);
-  border-radius: var(--radius);
-  overflow: hidden;
-  animation: fadeIn 0.4s ease both;
-  transition: all 0.2s ease;
-}
-
-.demo-result-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-}
-
-.demo-card-image {
-  position: relative;
-  aspect-ratio: 1;
-  background: var(--bg-tertiary);
-  overflow: hidden;
-}
-
-.demo-card-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.demo-card-score {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  padding: 3px 8px;
-  background: rgba(15, 23, 42, 0.75);
-  color: #ffffff;
-  font-size: 11px;
+.trust-text strong {
+  font-size: 16px;
   font-weight: 600;
-  border-radius: 999px;
+  color: var(--text);
 }
 
-.demo-card-info {
-  padding: 10px;
-}
-
-.demo-card-name {
-  font-size: 12px;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-bottom: 2px;
-}
-
-.demo-card-meta {
-  font-size: 11px;
-  color: var(--text-muted);
+.trust-text small {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 /* Scenarios */
@@ -863,6 +935,16 @@ onUnmounted(() => {
   .scenario-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .showcase {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .trust-bar {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -904,12 +986,8 @@ onUnmounted(() => {
     padding: 80px 0;
   }
 
-  .demo-results {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .demo-app {
-    padding: 20px;
+  .showcase-point {
+    padding: 14px 12px;
   }
 
   .scenario-grid {

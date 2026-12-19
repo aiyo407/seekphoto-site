@@ -1,5 +1,5 @@
 <template>
-  <div class="pricing-page">
+  <div v-if="buyerToken" class="pricing-page">
     <!-- Page Hero -->
     <section class="page-hero">
       <div class="container">
@@ -9,7 +9,7 @@
       </div>
     </section>
 
-    <!-- 三档方案 -->
+    <!-- 两档方案 -->
     <section class="plans">
       <div class="container">
         <div class="section-header">
@@ -26,7 +26,7 @@
           >
             <div class="plan-head">
               <span class="plan-name">{{ p.name }}</span>
-              <span v-if="p.key === 'pro'" class="plan-flag">{{ c.pricing.popular }}</span>
+              <span v-if="p.key === 'pro'" class="plan-flag">{{ c.pricing.paidBadge }}</span>
             </div>
             <div class="plan-price">
               <span class="plan-price-current">{{ p.price }}</span>
@@ -50,6 +50,13 @@
                 <span>{{ f }}</span>
               </li>
             </ul>
+            <a
+              v-if="p.key === 'pro'"
+              :href="buyUrl"
+              class="btn btn-primary plan-buy"
+            >
+              {{ buyerToken ? c.pricing.buyButton : c.pricing.buyInApp }}
+            </a>
           </div>
         </div>
 
@@ -69,13 +76,11 @@
           <div class="compare-row compare-row--head">
             <span class="compare-feature"></span>
             <span class="compare-cell">{{ c.pricing.free.name }}</span>
-            <span class="compare-cell">{{ c.pricing.standard.name }}</span>
             <span class="compare-cell compare-cell--pro">{{ c.pricing.pro.name }}</span>
           </div>
           <div v-for="row in c.pricing.compareRows" :key="row.feature" class="compare-row">
             <span class="compare-feature">{{ row.feature }}</span>
             <span class="compare-cell">{{ row.free }}</span>
-            <span class="compare-cell">{{ row.standard }}</span>
             <span class="compare-cell compare-cell--pro">{{ row.pro }}</span>
           </div>
         </div>
@@ -112,8 +117,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { localeFromPath, localizedPath } from '../locales'
 import { useSiteContent } from '../composables/useSiteContent'
 
@@ -123,16 +128,46 @@ const route = useRoute()
 const currentLocale = computed(() => localeFromPath(route.path))
 // 站内链接保持当前语言
 const loc = (b: string) => localizedPath(b, currentLocale.value)
+// 定价页仅限应用入口：无有效 ?buyer= 凭证一律重定向到下载页。
+// v-if 让预渲染产物也不含定价内容；v-ssg 阶段 onMounted 不执行，不影响构建。
+const router = useRouter()
+onMounted(() => {
+  if (!buyerToken.value) router.replace(loc('/download'))
+})
+// 购买入口由 license-server 的 /api/nowpay/purchase 承接；本地开发可用 VITE_PURCHASE_URL 覆盖
+const purchaseUrl = import.meta.env.VITE_PURCHASE_URL || '/api/nowpay/purchase'
 
-// 三档统一带 originalPrice（免费版为空串），模板无需判空
+// 付款后自动激活：客户端跳转时带上 ?buyer=<token>，这里透传给建单接口，
+// 使订单绑定该凭证；桌面端随后凭同一凭证 + 设备指纹自动领码激活。
+// 与服务端 nowpay.js 的 BUYER_QUERY_RE 同口径，防注入。
+const BUYER_RE = /^[A-Za-z0-9_-]{6,64}$/
+const buyerToken = computed(() => {
+  const raw = route.query.buyer
+  const v = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : ''
+  return typeof v === 'string' && BUYER_RE.test(v) ? v : ''
+})
+const buyUrl = computed(() => {
+  // 官网直访（无应用凭证）不再直连购买：服务端已拒绝无 ?buyer= 的建单请求，
+  // 这里引导先下载应用，在应用内完成购买与激活。
+  if (!buyerToken.value) return loc('/download')
+  const sep = purchaseUrl.includes('?') ? '&' : '?'
+  return `${purchaseUrl}${sep}buyer=${encodeURIComponent(buyerToken.value)}`
+})
+
+// 两档统一带 originalPrice（免费版为空串），模板无需判空
 const plans = computed(() => [
   { key: 'free', ...c.value.pricing.free, originalPrice: '' },
-  { key: 'standard', ...c.value.pricing.standard, originalPrice: c.value.pricing.standard.originalPrice ?? '' },
   { key: 'pro', ...c.value.pricing.pro, originalPrice: c.value.pricing.pro.originalPrice ?? '' },
 ])
 </script>
 
 <style scoped>
+.plan-buy {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+}
+
 .page-hero {
   padding: 160px 0 70px;
   text-align: center;
@@ -191,9 +226,10 @@ const plans = computed(() => [
 
 .plan-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .plan-card {
@@ -309,7 +345,7 @@ const plans = computed(() => [
 
 .compare-row {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr 1fr;
   border-bottom: 1px solid var(--border);
 }
 
@@ -399,7 +435,7 @@ const plans = computed(() => [
   }
 
   .compare-row {
-    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    grid-template-columns: 1.4fr 1fr 1fr;
     font-size: 12px;
   }
 

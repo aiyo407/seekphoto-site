@@ -7,7 +7,6 @@ SeekPhoto 是一款运行在 Windows 上的本地 AI 图片搜索工具。输入
 - [功能介绍](https://www.seekphoto.cn/features)：全部功能详解
 - [使用教程](https://www.seekphoto.cn/guide)：四步上手指南
 - [下载](https://www.seekphoto.cn/download)：Windows 10 / 11 64-bit 免费下载
-- [定价](https://www.seekphoto.cn/pricing)：免费版 / 标准版 / 专业版三档授权与额度对比
 - [关于](https://www.seekphoto.cn/about)：产品设计理念与技术栈
 - [更新日志](https://www.seekphoto.cn/changelog)：版本更新历史
 - [联系支持](https://www.seekphoto.cn/support)：官方支持渠道与常见问题处理方式
